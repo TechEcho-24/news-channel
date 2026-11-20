@@ -1,6 +1,6 @@
 import Link from "next/link";
 import LiveClock from "@/components/ui/LiveClock";
-import { getLatestArticles, generateSlug } from "@/lib/api";
+import { getLatestArticles, getArticleUrl } from "@/lib/api";
 
 export default async function Ticker() {
   const articles = await getLatestArticles(10);
@@ -8,7 +8,7 @@ export default async function Ticker() {
   const latestNews = articles.map((article) => ({
     id: article.id,
     text: article.title,
-    link: `/${article.category.toLowerCase()}/${generateSlug(article.title)}`,
+    link: getArticleUrl(article.category, article.title),
   }));
 
   if (!latestNews || latestNews.length === 0) return null;

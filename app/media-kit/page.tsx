@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
 export const metadata: Metadata = {
   title: "Media Kit | Bharat News Bulletin",
   description: "Audience data, ad specifications, and partnership information for Bharat News Bulletin — India's independent digital newsroom.",
+  alternates: {
+    canonical: `${SITE_URL}/media-kit`,
+  },
 };
 
 const ADS_EMAIL = "support@techecho.in";

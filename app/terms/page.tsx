@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
 export const metadata: Metadata = {
   title: "Terms of Service | Bharat News Bulletin",
   description: "Terms of Service and User Agreement for Bharat News Bulletin (BNB).",
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
 };
 
 export default function TermsPage() {

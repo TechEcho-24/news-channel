@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_ORIGIN = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
 export const metadata: Metadata = {
   title: "Privacy Policy | Bharat News Bulletin",
   description: "Read how Bharat News Bulletin collects, uses, and protects your personal information.",
+  alternates: {
+    canonical: `${SITE_ORIGIN}/privacy`,
+  },
 };
 
 const LAST_UPDATED = "September 20, 2026";

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Clock, ChevronRight, BarChart2 } from "lucide-react";
-import { getLatestArticles, getArticlesByCategory, generateSlug } from "@/lib/api";
+import { getLatestArticles, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
 import { formatDistanceToNow } from "date-fns";
 import type { Metadata } from "next";
 
@@ -11,26 +11,34 @@ export async function generateMetadata(
   { params }: { params: Promise<{ category: string }> }
 ): Promise<Metadata> {
   const { category } = await params;
-  const name = category.charAt(0).toUpperCase() + category.slice(1);
+  const decodedCat = decodeURIComponent(category).trim();
+  const name = decodedCat.charAt(0).toUpperCase() + decodedCat.slice(1);
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+  const canonicalUrl = `${SITE_URL}/${encodeURIComponent(decodedCat.toLowerCase())}`;
   return {
     title: `${name} News`,
     description: `Latest ${name} news, stories, and analysis from ${SITE_NAME}. Stay updated with breaking ${name.toLowerCase()} headlines.`,
     openGraph: {
       title: `${name} News | ${SITE_NAME}`,
       description: `Latest ${name} news and analysis.`,
+      url: canonicalUrl,
     },
     alternates: {
-      canonical: `${SITE_URL}/${category}`,
+      canonical: canonicalUrl,
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
   };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const resolvedParams = await params;
-  const categoryStr = resolvedParams.category;
+  const categoryStr = decodeURIComponent(resolvedParams.category).trim();
   const categoryName = categoryStr.charAt(0).toUpperCase() + categoryStr.slice(1);
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+  const categorySlug = encodeURIComponent(categoryStr.toLowerCase());
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -46,17 +54,14 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
         "@type": "ListItem",
         "position": 2,
         "name": categoryName,
-        "item": `${SITE_URL}/${categoryStr}`
+        "item": `${SITE_URL}/${categorySlug}`
       }
     ]
   };
 
   let articles = [];
   if (categoryStr.toLowerCase() === 'latest') {
-    const allLatest = await getLatestArticles(50);
-    const twelveHoursAgo = new Date();
-    twelveHoursAgo.setHours(twelveHoursAgo.getHours() - 12);
-    articles = allLatest.filter((a: any) => new Date(a.published_at) >= twelveHoursAgo);
+    articles = await getLatestArticles(50);
   } else {
     articles = await getArticlesByCategory(categoryStr, 50);
   }
@@ -90,7 +95,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             {/* Featured Article for Category */}
             {featuredArticle && (
               <div className="mb-12">
-                <Link href={`/${featuredArticle.category.toLowerCase()}/${generateSlug(featuredArticle.title)}`} className="group block">
+                <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)} className="group block">
                   <div className="relative aspect-[21/9] w-full bg-gray-200 mb-5 overflow-hidden rounded-md shadow-xs">
                      {featuredArticle.cover_image ? (
                         <Image src={featuredArticle.cover_image} alt={featuredArticle.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" priority />
@@ -121,7 +126,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
             {/* Article Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {listArticles.map((item: any) => (
-                <Link key={item.id} href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="group flex flex-col">
+                <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="group flex flex-col">
                   <div className="aspect-[16/9] w-full bg-gray-200 mb-3.5 relative overflow-hidden rounded-md shadow-xs">
                      {item.cover_image ? (
                         <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-500" />

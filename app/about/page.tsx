@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
 export const metadata: Metadata = {
   title: "About Us | Bharat News Bulletin (BNB)",
   description:
     "Bharat News Bulletin (BNB) is an independent digital newsroom committed to honest, fearless journalism for India.",
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
 };
 
 const stats = [

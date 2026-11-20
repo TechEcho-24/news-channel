@@ -28,7 +28,8 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 ${(articles || []).map((article) => {
-  const rawUrl = `${SITE_URL}/${encodeURIComponent(article.category.toLowerCase())}/${generateSlug(article.title)}`;
+  const catSlug = encodeURIComponent(article.category.toLowerCase().trim());
+  const rawUrl = `${SITE_URL}/${catSlug}/${generateSlug(article.title)}`;
   const pubDate = new Date(article.published_at || Date.now()).toISOString();
   // Escape XML special characters
   const escapeXml = (unsafe: string) => (unsafe || '')

@@ -5,7 +5,7 @@ import { Search, Menu, X, ChevronDown, User, Loader2 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { createClient } from "@/utils/supabase/client";
 import Image from "next/image";
-import { generateSlug } from "@/lib/api";
+import { generateSlug, getArticleUrl } from "@/lib/api";
 import LanguageSelector from "./LanguageSelector";
 import { usePathname } from "next/navigation";
 
@@ -205,7 +205,7 @@ export default function Header() {
                       searchResults.map((article) => (
                         <Link 
                           key={article.id} 
-                          href={`/${article.category.toLowerCase()}/${generateSlug(article.title)}`}
+                          href={getArticleUrl(article.category, article.title)}
                           onClick={() => { setIsSearchOpen(false); setSearchQuery(""); }}
                           className="flex items-start p-3 border-b border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:bg-gray-900 transition-colors gap-3"
                         >

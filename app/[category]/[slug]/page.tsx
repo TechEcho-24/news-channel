@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { format } from "date-fns";
 import { Link as LinkIcon, Share2, Globe, Rss } from "lucide-react";
 import type { Metadata } from "next";
-import { getArticleBySlug, getArticlesByCategory, generateSlug } from "@/lib/api";
+import { getArticleBySlug, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
 import ArticleActionsClient from "@/components/articles/ArticleActionsClient";
 import ShareButtons from "@/components/articles/ShareButtons";
 import AdSlot from "@/components/ads/AdSlot";
@@ -15,14 +15,17 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin
 export async function generateMetadata(
   { params }: { params: Promise<{ category: string; slug: string }> }
 ): Promise<Metadata> {
-  const { slug, category } = await params;
-  const article = await getArticleBySlug(slug);
+  const { slug } = await params;
+  const decodedSlug = decodeURIComponent(slug).toLowerCase().trim();
+  const article = await getArticleBySlug(decodedSlug);
 
   if (!article) {
     return { title: "Article Not Found" };
   }
 
-  const articleUrl = `${SITE_URL}/${category}/${slug}`;
+  const categorySlug = encodeURIComponent(article.category.toLowerCase().trim());
+  const articleSlug = generateSlug(article.title);
+  const articleUrl = `${SITE_URL}/${categorySlug}/${articleSlug}`;
 
   return {
     title: { absolute: article.seo_title || article.title },
@@ -58,11 +61,22 @@ export async function generateMetadata(
 
 export default async function ArticlePage({ params }: { params: Promise<{ category: string; slug: string }> }) {
   const resolvedParams = await params;
+  const decodedSlug = decodeURIComponent(resolvedParams.slug).toLowerCase().trim();
 
-  const article = await getArticleBySlug(resolvedParams.slug);
+  const article = await getArticleBySlug(decodedSlug);
 
   if (!article) {
     notFound();
+  }
+
+  // Enforce canonical category: if accessed via another category or with unencoded space, 301/308 redirect
+  const expectedCategory = article.category.toLowerCase().trim();
+  const currentCategory = decodeURIComponent(resolvedParams.category).toLowerCase().trim();
+  const categorySlug = encodeURIComponent(expectedCategory);
+  const articleSlug = generateSlug(article.title);
+
+  if (currentCategory !== expectedCategory && currentCategory.replace(/-/g, " ") !== expectedCategory) {
+    permanentRedirect(`/${categorySlug}/${articleSlug}`);
   }
 
   // Fetch related articles
@@ -77,7 +91,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
     ...(article.categories || [])
   ])).filter(Boolean);
 
-  const articleUrl = `${SITE_URL}/${resolvedParams.category}/${resolvedParams.slug}`;
+  const articleUrl = `${SITE_URL}/${categorySlug}/${articleSlug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -118,13 +132,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
         "@type": "ListItem",
         "position": 2,
         "name": article.category,
-        "item": `${SITE_URL}/${resolvedParams.category}`
+        "item": `${SITE_URL}/${categorySlug}`
       },
       {
         "@type": "ListItem",
         "position": 3,
         "name": article.title,
-        "item": `${SITE_URL}/${resolvedParams.category}/${resolvedParams.slug}`
+        "item": articleUrl
       }
     ]
   };
@@ -149,7 +163,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       {/* Article Header */}
       <div className="container mx-auto px-4 pt-8 lg:pt-12 max-w-5xl text-left">
         <div className="mb-4">
-          <Link href={`/${article.category}`} className="text-blue-600 font-bold text-sm uppercase tracking-wider hover:underline">
+          <Link href={`/${categorySlug}`} className="text-blue-600 font-bold text-sm uppercase tracking-wider hover:underline">
             {article.category}
           </Link>
         </div>
@@ -217,7 +231,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
                   {allCategories.map((cat) => (
                     <Link
                       key={cat}
-                      href={`/${cat.toLowerCase().trim()}`}
+                      href={`/${encodeURIComponent(cat.toLowerCase().trim())}`}
                       className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 text-gray-700 dark:text-gray-300 transition-colors"
                     >
                       #{cat}
@@ -226,8 +240,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
                 </div>
               </div>
             )}
-
-            {/* Author Meta moved to top */}
 
             {/* In-Article Ad */}
             <div className="my-10 text-center">
@@ -240,9 +252,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
 
           {/* Sidebar */}
           <div className="w-full lg:w-[300px] flex-shrink-0 flex flex-col space-y-10">
-            {/* Sidebar Ad — disabled */}
-            {/* <AdSlot slot="sidebar" /> */}
-
             {/* More from this category */}
             <div className="border border-gray-200 dark:border-gray-800 p-6 bg-[#FAFAFA] dark:bg-[#161616]">
               <h2 className="font-bold uppercase tracking-wider text-sm border-b-2 border-gray-200 dark:border-gray-800 pb-2 mb-6">
@@ -251,7 +260,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
               <div className="space-y-4">
                 {relatedArticles.length > 0 ? (
                   relatedArticles.map((related) => (
-                    <Link key={related.id} href={`/${related.category.toLowerCase()}/${generateSlug(related.title)}`} className="block group">
+                    <Link key={related.id} href={getArticleUrl(related.category, related.title)} className="block group">
                       <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
                         {related.title}
                       </h4>
@@ -265,11 +274,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
                 )}
               </div>
             </div>
-
-            {/* Sticky Sidebar Ad — disabled */}
-            {/* <div className="sticky top-24">
-              <AdSlot slot="half_page" />
-            </div> */}
           </div>
         </div>
       </div>

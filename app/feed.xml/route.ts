@@ -31,7 +31,8 @@ export async function GET() {
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
 ${(articles || []).map((article) => {
-  const rawUrl = `${SITE_URL}/${encodeURIComponent(article.category.toLowerCase())}/${generateSlug(article.title)}`;
+  const catSlug = encodeURIComponent(article.category.toLowerCase().trim());
+  const rawUrl = `${SITE_URL}/${catSlug}/${generateSlug(article.title)}`;
   const pubDate = new Date(article.published_at || Date.now()).toUTCString();
   
   // Escape XML special characters

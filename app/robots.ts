@@ -17,7 +17,6 @@ export default function robots(): MetadataRoute.Robots {
           "/wp-content/",
           "/wp-includes/",
           "/wp-json/",
-          "/*.php$",
         ],
       },
       {
@@ -33,7 +32,6 @@ export default function robots(): MetadataRoute.Robots {
           "/wp-content/",
           "/wp-includes/",
           "/wp-json/",
-          "/*.php$",
         ],
       },
       {
@@ -49,7 +47,6 @@ export default function robots(): MetadataRoute.Robots {
           "/wp-content/",
           "/wp-includes/",
           "/wp-json/",
-          "/*.php$",
         ],
       }
     ],

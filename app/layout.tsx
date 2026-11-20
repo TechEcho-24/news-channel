@@ -66,7 +66,6 @@ export const metadata: Metadata = {
     images: ["/og-default.png"],
   },
   alternates: {
-    canonical: `${SITE_URL}/`,
     types: {
       "application/rss+xml": `${SITE_URL}/feed.xml`,
     },

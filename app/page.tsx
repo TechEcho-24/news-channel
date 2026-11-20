@@ -1,12 +1,21 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MessageSquare, Clock, ArrowRight, BarChart2 } from "lucide-react";
-import { getLatestArticles, getArticlesByCategory, generateSlug } from "@/lib/api";
+import { getLatestArticles, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
 import SubscriptionPopup from "@/components/layout/SubscriptionPopup";
 import { formatDistanceToNow } from "date-fns";
 import MarketTrendsClient from "@/components/articles/MarketTrendsClient";
 import NewsletterClient from "@/components/articles/NewsletterClient";
 import AdSlot from "@/components/ads/AdSlot";
+import type { Metadata } from "next";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
+};
 
 export const revalidate = 300;
 
@@ -28,7 +37,6 @@ export default async function Home() {
 
   // Hero Article
   const heroArticle = latestArticles[0];
-  const heroSlug = generateSlug(heroArticle.title);
 
   // Sidebar Articles (Latest News) - max 5 items
   const sidebarArticles = latestArticles.slice(0, 5); // Take up to 5 latest items
@@ -83,7 +91,7 @@ export default async function Home() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
           {/* Main Lead Story & Secondary Stories */}
           <div className="lg:col-span-2 flex flex-col gap-6">
-            <Link href={`/${heroArticle.category.toLowerCase()}/${heroSlug}`} className="group block rounded-md shadow-sm border border-gray-100 dark:border-gray-800 md:border-none md:shadow-md bg-white dark:bg-gray-900 md:bg-gray-900 overflow-hidden md:relative md:aspect-[4/3] lg:aspect-[16/9]">
+            <Link href={getArticleUrl(heroArticle.category, heroArticle.title)} className="group block rounded-md shadow-sm border border-gray-100 dark:border-gray-800 md:border-none md:shadow-md bg-white dark:bg-gray-900 md:bg-gray-900 overflow-hidden md:relative md:aspect-[4/3] lg:aspect-[16/9]">
               
               {/* Image Container for Mobile (relative aspect) vs Desktop (absolute inset) */}
               <div className="relative aspect-[16/9] w-full md:absolute md:inset-0 overflow-hidden">
@@ -123,7 +131,7 @@ export default async function Home() {
             {/* Bottom 3 Articles */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {latestArticles.slice(1, 4).map((item) => (
-                <Link key={item.id} href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="group flex flex-col">
+                <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="group flex flex-col">
                   <div className="relative aspect-[16/10] w-full bg-gray-100 dark:bg-gray-800 overflow-hidden rounded-md shadow-sm mb-3">
                     {item.cover_image ? (
                       <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -154,9 +162,8 @@ export default async function Home() {
               
               <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
                 {sidebarArticles.length > 0 ? sidebarArticles.map((news: any, idx: number) => {
-                  const slug = generateSlug(news.title);
                   return (
-                    <Link key={idx} href={`/${news.category.toLowerCase()}/${slug}`} className="flex gap-3 group py-3 first:pt-0 items-start">
+                    <Link key={idx} href={getArticleUrl(news.category, news.title)} className="flex gap-3 group py-3 first:pt-0 items-start">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-[#472066] font-bold text-[10px] capitalize tracking-wider font-inter">{news.category}</span>
@@ -226,7 +233,7 @@ export default async function Home() {
                   {block.articles.slice(0, 4).map((item) => (
                     <div key={item.id} className="group bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
                       <div>
-                        <Link href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="block aspect-[16/10] w-full relative bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                        <Link href={getArticleUrl(item.category, item.title)} className="block aspect-[16/10] w-full relative bg-gray-100 dark:bg-gray-800 overflow-hidden">
                           {item.cover_image ? (
                             <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-300" />
                           ) : (
@@ -237,7 +244,7 @@ export default async function Home() {
                           <div className="text-gray-400 text-[11px] flex items-center gap-1.5 font-inter mb-2">
                             <Clock size={11} /> {formatDistanceToNow(new Date(item.published_at), { addSuffix: true })}
                           </div>
-                          <Link href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`}>
+                          <Link href={getArticleUrl(item.category, item.title)}>
                             <h4 className="text-base font-bold leading-snug group-hover:text-[#472066] transition-colors mb-2 text-gray-900 dark:text-gray-100 line-clamp-2">
                               {item.title}
                             </h4>
@@ -262,14 +269,14 @@ export default async function Home() {
                   {layoutStyle === 0 && (
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                       <div className="lg:col-span-2 group">
-                        <Link href={`/${featuredArticle.category.toLowerCase()}/${generateSlug(featuredArticle.title)}`} className="block aspect-[16/9] w-full bg-gray-100 dark:bg-gray-800 mb-4 relative overflow-hidden rounded-md shadow-sm">
+                        <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)} className="block aspect-[16/9] w-full bg-gray-100 dark:bg-gray-800 mb-4 relative overflow-hidden rounded-md shadow-sm">
                            {featuredArticle.cover_image ? (
                               <Image src={featuredArticle.cover_image} alt={featuredArticle.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-500" />
                            ) : (
                               <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-gray-200 dark:bg-gray-800">No Image</div>
                            )}
                         </Link>
-                        <Link href={`/${featuredArticle.category.toLowerCase()}/${generateSlug(featuredArticle.title)}`}>
+                        <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)}>
                           <h3 className="text-2xl font-black leading-snug mb-2 group-hover:text-[#472066] transition-colors tracking-tight text-gray-900 dark:text-gray-100 font-sans">
                             {featuredArticle.title}
                           </h3>
@@ -285,7 +292,7 @@ export default async function Home() {
                       </div>
                       <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800">
                         {listArticles.map((item) => (
-                          <Link key={item.id} href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="flex space-x-3.5 group py-4 first:pt-0 last:pb-0 items-start">
+                          <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="flex space-x-3.5 group py-4 first:pt-0 last:pb-0 items-start">
                             <div className="w-24 h-20 sm:w-28 sm:h-20 bg-gray-100 dark:bg-gray-800 flex-shrink-0 relative overflow-hidden rounded-md shadow-xs">
                               {item.cover_image ? (
                                  <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -319,7 +326,7 @@ export default async function Home() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                       <div className="flex flex-col divide-y divide-gray-100 dark:divide-gray-800 order-2 lg:order-1">
                         {listArticles.map((item) => (
-                          <Link key={item.id} href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="flex space-x-3.5 group py-4 first:pt-0 last:pb-0 items-start">
+                          <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="flex space-x-3.5 group py-4 first:pt-0 last:pb-0 items-start">
                             <div className="w-24 h-20 sm:w-28 sm:h-20 bg-gray-100 dark:bg-gray-800 flex-shrink-0 relative overflow-hidden rounded-md shadow-xs">
                               {item.cover_image ? (
                                  <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-300" />
@@ -346,14 +353,14 @@ export default async function Home() {
                         ))}
                       </div>
                       <div className="lg:col-span-2 group order-1 lg:order-2">
-                        <Link href={`/${featuredArticle.category.toLowerCase()}/${generateSlug(featuredArticle.title)}`} className="block aspect-[16/9] w-full bg-gray-100 dark:bg-gray-800 mb-4 relative overflow-hidden rounded-md shadow-sm">
+                        <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)} className="block aspect-[16/9] w-full bg-gray-100 dark:bg-gray-800 mb-4 relative overflow-hidden rounded-md shadow-sm">
                            {featuredArticle.cover_image ? (
                               <Image src={featuredArticle.cover_image} alt={featuredArticle.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-500" />
                            ) : (
                               <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-gray-200 dark:bg-gray-800">No Image</div>
                            )}
                         </Link>
-                        <Link href={`/${featuredArticle.category.toLowerCase()}/${generateSlug(featuredArticle.title)}`}>
+                        <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)}>
                           <h3 className="text-2xl font-black leading-snug mb-2 group-hover:text-[#472066] transition-colors tracking-tight text-gray-900 dark:text-gray-100 font-sans">
                             {featuredArticle.title}
                           </h3>
@@ -388,7 +395,7 @@ export default async function Home() {
                 <h2 className="text-lg font-bold capitalize text-gray-900 dark:text-gray-100 font-inter">{block.name}</h2>
                 <div className="grid gap-4">
                   {block.articles.map((item) => (
-                    <Link key={item.id} href={`/${item.category.toLowerCase()}/${generateSlug(item.title)}`} className="block group">
+                    <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="block group">
                       <div className="relative aspect-[16/9] w-full bg-gray-100 dark:bg-gray-800 overflow-hidden rounded-md shadow-sm mb-2">
                         {item.cover_image ? (
                           <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-300" />

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
+
 export const metadata: Metadata = {
   title: "Advertise | Bharat News Bulletin",
   description: "Put your brand in front of engaged Indian readers. Direct, transparent advertising with Bharat News Bulletin.",
+  alternates: {
+    canonical: `${SITE_URL}/advertise`,
+  },
 };
 
 const ADS_EMAIL = "support@techecho.in";
