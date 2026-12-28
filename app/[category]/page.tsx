@@ -1,27 +1,41 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Clock, ChevronRight, BarChart2 } from "lucide-react";
-import { getLatestArticles, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
+import { getArticlesByCategory } from "@/lib/archive";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getArticleUrl } from "@/lib/api";
 import { formatDistanceToNow } from "date-fns";
 import type { Metadata } from "next";
 
 const SITE_NAME = "Bharat News Bulletin (BNB)";
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ category: string }> }
-): Promise<Metadata> {
+export const revalidate = 300;
+type Props = {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<{ page?: string | string[] }>;
+};
+
+function pageNumber(value: string | string[] | undefined) {
+  if (value === undefined) return 1;
+  if (typeof value !== "string" || !/^[1-9]\d{0,5}$/.test(value)) notFound();
+  return Number(value);
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const page = pageNumber((await searchParams).page);
   const { category } = await params;
   const decodedCat = decodeURIComponent(category).trim();
   const name = decodedCat.charAt(0).toUpperCase() + decodedCat.slice(1);
   const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
-  const canonicalUrl = `${SITE_URL}/${encodeURIComponent(decodedCat.toLowerCase())}`;
+  const canonicalUrl = `${SITE_URL}/${encodeURIComponent(decodedCat.toLowerCase())}${page > 1 ? `?page=${page}` : ""}`;
   return {
-    title: `${name} News`,
+    title: `${name} News${page > 1 ? ` – Page ${page}` : ""}`,
     description: `Latest ${name} news, stories, and analysis from ${SITE_NAME}. Stay updated with breaking ${name.toLowerCase()} headlines.`,
     openGraph: {
       title: `${name} News | ${SITE_NAME}`,
       description: `Latest ${name} news and analysis.`,
       url: canonicalUrl,
+      images: ["/og-default.png"],
     },
     alternates: {
       canonical: canonicalUrl,
@@ -33,7 +47,8 @@ export async function generateMetadata(
   };
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ category: string }> }) {
+export default async function CategoryPage({ params, searchParams }: Props) {
+  const page = pageNumber((await searchParams).page);
   const resolvedParams = await params;
   const categoryStr = decodeURIComponent(resolvedParams.category).trim();
   const categoryName = categoryStr.charAt(0).toUpperCase() + categoryStr.slice(1);
@@ -59,12 +74,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     ]
   };
 
-  let articles = [];
-  if (categoryStr.toLowerCase() === 'latest') {
-    articles = await getLatestArticles(50);
-  } else {
-    articles = await getArticlesByCategory(categoryStr, 50);
-  }
+  const rows = await getArticlesByCategory(categoryStr);
+  const size = 24;
+  const articles = rows.slice((page - 1) * size, page * size);
+  if (!articles.length && categorySlug === "auto") permanentRedirect("/automobile");
+  if (!articles.length) notFound();
+  const href = (n: number) => `/${categorySlug}${n > 1 ? `?page=${n}` : ""}`;
 
   const featuredArticle = articles.length > 0 ? articles[0] : null;
   const listArticles = articles.length > 1 ? articles.slice(1) : [];
@@ -73,7 +88,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
     <div className="bg-[#FAFAFA] min-h-screen">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
       />
       <div className="container mx-auto px-4 py-10 max-w-6xl">
         
@@ -86,12 +101,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
 
         <h1 className="text-4xl font-black text-gray-900 mb-8 uppercase tracking-tight">{categoryName} News</h1>
 
-        {articles.length === 0 ? (
-          <div className="text-center py-20 text-gray-400">
-            <p className="text-lg font-medium">No articles found for this category.</p>
-          </div>
-        ) : (
-          <>
             {/* Featured Article for Category */}
             {featuredArticle && (
               <div className="mb-12">
@@ -125,7 +134,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
 
             {/* Article Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {listArticles.map((item: any) => (
+              {listArticles.map((item) => (
                 <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="group flex flex-col">
                   <div className="aspect-[16/9] w-full bg-gray-200 mb-3.5 relative overflow-hidden rounded-md shadow-xs">
                      {item.cover_image ? (
@@ -146,7 +155,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
                 </Link>
               ))}
             </div>
-          </>
+        {rows.length > size && (
+          <nav aria-label="Article pages" className="flex justify-center gap-6 mt-10 font-semibold text-blue-700">
+            {page > 1 && <Link href={href(page - 1)}>← Newer</Link>}
+            <span>Page {page} of {Math.ceil(rows.length / size)}</span>
+            {page * size < rows.length && <Link href={href(page + 1)}>Older →</Link>}
+          </nav>
         )}
       </div>
     </div>

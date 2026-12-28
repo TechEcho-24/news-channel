@@ -105,7 +105,7 @@ export default function Header() {
     setLoading(false);
   };
 
-  const topCategories = ["Latest", "India", "World", "Reviews"];
+  const topCategories = ["Latest", "India", "World", "Politics"];
   const dropdownCategories = [
     "Business",
     "Economy",
@@ -113,11 +113,12 @@ export default function Header() {
     "Sports",
     "Lifestyle",
     "Entertainment",
-    "Auto",
+    "Automobile",
+    "International",
     "Education",
     "Health",
     "Startups",
-    "Opinion",
+    "Markets",
     "Gadgets"
   ];
 
@@ -143,7 +144,7 @@ export default function Header() {
           {/* Logo */}
           <div className="flex-shrink-0 flex justify-center lg:justify-start">
             <Link href="/" className="hover:opacity-90 transition-opacity flex items-center">
-              <Image src="/bnblogo.png" alt="BNB Logo" width={100} height={40} className="object-contain h-8 md:h-10 w-auto" priority />
+              <Image src="/bnblogo.webp" alt="BNB Logo" width={100} height={40} className="object-contain h-8 md:h-10 w-auto" priority />
             </Link>
           </div>
 
@@ -287,7 +288,7 @@ export default function Header() {
         <div className="fixed inset-0 bg-white dark:bg-[#111111] z-[100] lg:hidden overflow-y-auto font-inter">
           <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-[#FAFAFA]">
             <Link href="/" onClick={() => setIsMobileMenuOpen(false)}>
-              <Image src="/bnblogo.png" alt="BNB Logo" width={90} height={36} className="object-contain h-9 w-auto" />
+              <Image src="/bnblogo.webp" alt="BNB Logo" width={90} height={36} className="object-contain h-9 w-auto" />
             </Link>
             <button 
               className="p-2 text-gray-700 dark:text-gray-300 hover:text-black dark:hover:text-white"

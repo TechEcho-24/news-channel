@@ -21,7 +21,7 @@ export default function AdminMobileNav({ isSuperAdmin }: AdminMobileNavProps) {
       {/* Mobile Top Header */}
       <div className="flex items-center justify-between bg-white px-4 py-3 border-b border-gray-200">
         <Link href="/" className="flex items-center" onClick={closeMenu}>
-          <Image src="/bnblogo.png" alt="BNB Logo" width={80} height={32} className="object-contain h-6 w-auto" />
+          <Image src="/bnblogo.webp" alt="BNB Logo" width={80} height={32} className="object-contain h-6 w-auto" />
         </Link>
         <button onClick={() => setIsOpen(!isOpen)} className="p-2 -mr-2 text-gray-600 hover:text-gray-900 focus:outline-none">
           {isOpen ? <X size={24} /> : <Menu size={24} />}

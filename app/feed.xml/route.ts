@@ -1,5 +1,5 @@
-import { supabase } from "@/lib/supabase";
-import { generateSlug } from "@/lib/api";
+import { getArchive } from "@/lib/archive";
+import { getArticleUrl } from "@/lib/api";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
 const SITE_NAME = "Bharat News Bulletin";
@@ -10,19 +10,10 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const { data: articles, error } = await supabase
-      .from("articles")
-      .select("title, subheadline, category, published_at, author_name")
-      .order("published_at", { ascending: false })
-      .limit(50);
-
-    if (error) {
-      console.error("Error fetching articles for RSS feed:", error);
-      return new Response("Error generating RSS feed", { status: 500 });
-    }
+    const articles = (await getArchive()).slice(0, 50);
 
     const xmlData = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${SITE_NAME}</title>
     <link>${SITE_URL}</link>
@@ -31,8 +22,7 @@ export async function GET() {
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
 ${(articles || []).map((article) => {
-  const catSlug = encodeURIComponent(article.category.toLowerCase().trim());
-  const rawUrl = `${SITE_URL}/${catSlug}/${generateSlug(article.title)}`;
+  const rawUrl = SITE_URL + getArticleUrl(article.category, article.title);
   const pubDate = new Date(article.published_at || Date.now()).toUTCString();
   
   // Escape XML special characters
@@ -56,6 +46,7 @@ ${(articles || []).map((article) => {
       <link>${url}</link>
       <guid isPermaLink="true">${url}</guid>
       <description>${description}</description>
+      ${article.cover_image ? `<media:content medium="image" url="${escapeXml(article.cover_image)}"/>` : ""}
       <pubDate>${pubDate}</pubDate>
       <author>contact@bharatnewsbulletin.com (${author})</author>
       <category>${category}</category>

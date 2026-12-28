@@ -2,22 +2,23 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import { format } from "date-fns";
-import { Link as LinkIcon, Share2, Globe, Rss } from "lucide-react";
 import type { Metadata } from "next";
-import { getArticleBySlug, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
+import { getArticleBySlug, getArticlesByCategory, getArchive } from "@/lib/archive";
+import { generateSlug, getArticleUrl } from "@/lib/api";
 import ArticleActionsClient from "@/components/articles/ArticleActionsClient";
 import ShareButtons from "@/components/articles/ShareButtons";
 import AdSlot from "@/components/ads/AdSlot";
 
+export const revalidate = 300;
 const SITE_NAME = "Bharat News Bulletin";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
 
 export async function generateMetadata(
   { params }: { params: Promise<{ category: string; slug: string }> }
 ): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug, category } = await params;
   const decodedSlug = decodeURIComponent(slug).toLowerCase().trim();
-  const article = await getArticleBySlug(decodedSlug);
+  const article = await getArticleBySlug(decodedSlug, decodeURIComponent(category).toLowerCase());
 
   if (!article) {
     return { title: "Article Not Found" };
@@ -47,14 +48,14 @@ export async function generateMetadata(
       authors: [article.author_name || SITE_NAME],
       siteName: SITE_NAME,
       images: article.cover_image
-        ? [{ url: article.cover_image, width: 1200, height: 630, alt: article.image_alt || article.title }]
-        : [],
+        ? [{ url: article.cover_image, alt: article.image_alt || article.title }]
+        : ["/og-default.png"],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description: article.seo_description || article.subheadline || "",
-      images: article.cover_image ? [article.cover_image] : [],
+      images: article.cover_image ? [article.cover_image] : ["/og-default.png"],
     },
   };
 }
@@ -63,7 +64,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
   const resolvedParams = await params;
   const decodedSlug = decodeURIComponent(resolvedParams.slug).toLowerCase().trim();
 
-  const article = await getArticleBySlug(decodedSlug);
+  const article = await getArticleBySlug(decodedSlug, decodeURIComponent(resolvedParams.category).toLowerCase());
 
   if (!article) {
     notFound();
@@ -71,11 +72,10 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
 
   // Enforce canonical category: if accessed via another category or with unencoded space, 301/308 redirect
   const expectedCategory = article.category.toLowerCase().trim();
-  const currentCategory = decodeURIComponent(resolvedParams.category).toLowerCase().trim();
   const categorySlug = encodeURIComponent(expectedCategory);
   const articleSlug = generateSlug(article.title);
 
-  if (currentCategory !== expectedCategory && currentCategory.replace(/-/g, " ") !== expectedCategory) {
+  if (decodeURIComponent(resolvedParams.category) !== expectedCategory || resolvedParams.slug !== articleSlug) {
     permanentRedirect(`/${categorySlug}/${articleSlug}`);
   }
 
@@ -83,6 +83,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
   const categoryArticles = await getArticlesByCategory(article.category, 5);
   const relatedArticles = categoryArticles.filter(a => a.id !== article.id).slice(0, 3);
 
+  const archive = await getArchive();
+  const position = archive.findIndex(row => row.id === article.id);
+  const neighbors = [archive[position + 1], archive[position - 1]];
+  const mostRead = archive.filter(row => row.id !== article.id && row.impressions > 0)
+    .sort((a, b) => b.impressions - a.impressions).slice(0, 5);
+  const authorPath = article.author_name ? `/author/${encodeURIComponent(article.author_name)}` : "/about";
   const publishedDate = article.published_at ? new Date(article.published_at) : new Date();
 
   // Combine primary category and extra categories
@@ -98,17 +104,19 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
     "@type": "NewsArticle",
     "headline": article.title,
     "description": article.seo_description || article.subheadline || "",
-    "image": article.cover_image ? [article.cover_image] : [],
-    "datePublished": new Date(article.published_at || Date.now()).toISOString(),
-    "dateModified": new Date(article.updated_at || article.published_at || Date.now()).toISOString(),
+    "image": article.cover_image ? { "@type": "ImageObject", url: article.cover_image } : undefined,
+    "datePublished": new Date(article.published_at).toISOString(),
+    "dateModified": new Date(article.updated_at || article.published_at).toISOString(),
     "author": {
-      "@type": "Person",
+      "@type": article.author_name ? "Person" : "Organization",
+      "url": SITE_URL + authorPath,
       "name": article.author_name || "BNB Staff"
     },
     "publisher": {
       "@type": "Organization",
       "name": "Bharat News Bulletin",
-      "url": "https://bharatnewsbulletin.com"
+      "url": SITE_URL,
+      "logo": { "@type": "ImageObject", url: SITE_URL + "/bnblogo.webp" }
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
@@ -148,11 +156,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       {/* Schema.org JSON-LD for Google SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
       />
 
       {/* Top Leaderboard Ad — disabled */}
@@ -181,7 +189,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       <div className="container mx-auto px-4 max-w-5xl text-left mb-6">
         <div className="flex flex-wrap items-center justify-between md:justify-start gap-4">
           <div className="flex items-center flex-wrap gap-2">
-            <div className="font-bold text-sm text-gray-900 dark:text-gray-200">By {article.author_name || "Bharat News Bulletin Staff"}</div>
+            <div className="font-bold text-sm text-gray-900 dark:text-gray-200">By <Link href={authorPath} className="hover:underline">{article.author_name || "Bharat News Bulletin Staff"}</Link></div>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">•</span>
             <div className="text-xs text-gray-500 dark:text-gray-400">
               Published: {format(publishedDate, "MMM d, yyyy")}
@@ -223,6 +231,20 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
               dangerouslySetInnerHTML={{ __html: article.content || "" }}
             />
 
+            {relatedArticles[0] && (
+              <p className="my-6 border-l-4 border-blue-600 pl-4">
+                Read also · <Link className="font-semibold hover:underline" href={getArticleUrl(relatedArticles[0].category, relatedArticles[0].title)}>{relatedArticles[0].title}</Link>
+              </p>
+            )}
+            <nav aria-label="Adjacent stories" className="grid gap-4 sm:grid-cols-2 border-y py-5">
+              {neighbors.map((story, i) => story && (
+                <Link key={story.id} className="font-semibold hover:underline" href={getArticleUrl(story.category, story.title)}>
+                  <span className="block text-xs uppercase text-blue-600">{i ? "Next story →" : "← Previous story"}</span>
+                  {story.title}
+                </Link>
+              ))}
+            </nav>
+
             {/* Topic Category Tags Badges for SEO & Navigation */}
             {allCategories.length > 0 && (
               <div className="my-8 pt-4 border-t border-gray-100 dark:border-gray-800">
@@ -252,20 +274,28 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
 
           {/* Sidebar */}
           <div className="w-full lg:w-[300px] flex-shrink-0 flex flex-col space-y-10">
+            {mostRead.length > 0 && (
+              <section className="p-6 border border-gray-200 dark:border-gray-800">
+                <h2 className="text-sm uppercase font-bold tracking-wider">Most Read</h2>
+                {mostRead.map(story => (
+                  <Link key={story.id} className="block border-b py-3 text-sm font-semibold hover:underline" href={getArticleUrl(story.category, story.title)}>{story.title}</Link>
+                ))}
+              </section>
+            )}
             {/* More from this category */}
             <div className="border border-gray-200 dark:border-gray-800 p-6 bg-[#FAFAFA] dark:bg-[#161616]">
               <h2 className="font-bold uppercase tracking-wider text-sm border-b-2 border-gray-200 dark:border-gray-800 pb-2 mb-6">
                 More from {article.category}
               </h2>
               <div className="space-y-4">
-                {relatedArticles.length > 0 ? (
-                  relatedArticles.map((related) => (
+                {relatedArticles.length > 1 ? (
+                  relatedArticles.slice(1).map((related) => (
                     <Link key={related.id} href={getArticleUrl(related.category, related.title)} className="block group">
                       <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
                         {related.title}
                       </h4>
                       <div className="text-[11px] text-gray-400 font-inter">
-                        {format(new Date(related.published_at || Date.now()), "MMM d, yyyy")}
+                        {format(new Date(related.published_at), "MMM d, yyyy")}
                       </div>
                     </Link>
                   ))

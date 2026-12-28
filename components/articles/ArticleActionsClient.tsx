@@ -39,8 +39,10 @@ export default function ArticleActionsClient({ articleId, initialImpressions }: 
       } catch {
         // 2. Direct Supabase RPC fallback
         try {
-          await supabase.rpc("increment_impressions", { row_id: articleId });
+          const { error } = await supabase.rpc("increment_impressions", { row_id: articleId });
+          if (error) throw error;
         } catch (rpcErr) {
+          setImpressions(prev => prev - 1);
           console.error("Failed to record view:", rpcErr);
         }
       }

@@ -1,5 +1,5 @@
-import { supabase } from "@/lib/supabase";
-import { generateSlug } from "@/lib/api";
+import { getArchive } from "@/lib/archive";
+import { getArticleUrl } from "@/lib/api";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin.com";
 const SITE_NAME = "Bharat News Bulletin";
@@ -12,24 +12,13 @@ export async function GET() {
     // Google News only allows articles published in the last 48 hours
     const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
 
-    const { data: articles, error } = await supabase
-      .from("articles")
-      .select("title, category, published_at")
-      .gte("published_at", fortyEightHoursAgo)
-      .order("published_at", { ascending: false })
-      .limit(1000);
-
-    if (error) {
-      console.error("Error fetching articles for news sitemap:", error);
-      return new Response("Error generating news sitemap", { status: 500 });
-    }
+    const articles = (await getArchive()).filter(row => Date.parse(row.published_at) >= Date.parse(fortyEightHoursAgo)).slice(0, 1000);
 
     const xmlData = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
 ${(articles || []).map((article) => {
-  const catSlug = encodeURIComponent(article.category.toLowerCase().trim());
-  const rawUrl = `${SITE_URL}/${catSlug}/${generateSlug(article.title)}`;
+  const rawUrl = SITE_URL + getArticleUrl(article.category, article.title);
   const pubDate = new Date(article.published_at || Date.now()).toISOString();
   // Escape XML special characters
   const escapeXml = (unsafe: string) => (unsafe || '')

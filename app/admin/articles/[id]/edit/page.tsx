@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Image as ImageIcon, Sparkles, Loader2, X, Bot, Wand2, Trash2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import { generateSlug } from "@/lib/api";
+import { compressImage } from "@/lib/compressImage";
+import { getArticleUrl } from "@/lib/api";
 
 
 const PREDEFINED_CATEGORIES = ["markets", "business", "technology", "economy", "india", "world", "sports", "entertainment", "startups", "lifestyle", "health", "politics", "auto", "gadgets"];
@@ -120,43 +121,7 @@ export default function EditArticlePage({ params }: { params: Promise<{ id: stri
   };
 
   // Client-side image compression
-  const compressImage = (file: File): Promise<File> => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = (event) => {
-        const img = new Image();
-        img.src = event.target?.result as string;
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const MAX_WIDTH = 1200;
-          const scaleSize = MAX_WIDTH / img.width;
-          canvas.width = MAX_WIDTH;
-          canvas.height = img.height * scaleSize;
 
-          const ctx = canvas.getContext("2d");
-          ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
-          
-          canvas.toBlob(
-            (blob) => {
-              if (blob) {
-                const newFile = new File([blob], file.name, {
-                  type: "image/jpeg",
-                  lastModified: Date.now(),
-                });
-                resolve(newFile);
-              } else {
-                reject(new Error("Canvas to Blob failed"));
-              }
-            },
-            "image/jpeg",
-            0.8 // Compression quality
-          );
-        };
-      };
-      reader.onerror = (error) => reject(error);
-    });
-  };
 
   const handleGenerateAI = async () => {
     if (!aiInput.trim()) {
@@ -288,8 +253,7 @@ export default function EditArticlePage({ params }: { params: Promise<{ id: stri
       
       // Trigger cache revalidation and IndexNow for updated article
       try {
-        const slug = generateSlug(title);
-        const articleUrl = `/${primaryCategory.toLowerCase()}/${slug}`;
+        const articleUrl = getArticleUrl(primaryCategory, title);
           
         await fetch("/api/admin/publish-hook", {
           method: "POST",
@@ -330,11 +294,7 @@ export default function EditArticlePage({ params }: { params: Promise<{ id: stri
       // Notify IndexNow of the deleted URL to speed up de-indexing
       try {
         const primaryCategory = selectedCategories[0] || "news";
-        const articleUrl = `/${primaryCategory.toLowerCase()}/${title
-          .toLowerCase()
-          .replace(/[^\\w\\s-]/g, '')
-          .replace(/[\\s_-]+/g, '-')
-          .replace(/^-+|-+$/g, '')}`;
+        const articleUrl = getArticleUrl(primaryCategory, title);
           
         await fetch("/api/admin/publish-hook", {
           method: "POST",

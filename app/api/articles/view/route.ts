@@ -15,24 +15,26 @@ export async function POST(request: Request) {
 
     if (rpcError) {
       // 2. Fallback direct update via service role (bypasses RLS)
-      const { data: art } = await supabaseAdmin
+      const { data: art, error: readError } = await supabaseAdmin
         .from("articles")
         .select("impressions")
         .eq("id", articleId)
         .single();
 
+      if (readError) throw readError;
       if (art) {
-        const current = (art as any).impressions || 0;
-        await supabaseAdmin
+        const current = art.impressions || 0;
+        const { error: writeError } = await supabaseAdmin
           .from("articles")
           .update({ impressions: current + 1 })
           .eq("id", articleId);
+        if (writeError) throw writeError;
       }
     }
 
     return NextResponse.json({ success: true });
-  } catch (err: any) {
+  } catch (err) {
     console.error("View increment error:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "View increment failed" }, { status: 500 });
   }
 }

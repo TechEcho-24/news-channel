@@ -1,6 +1,7 @@
 import Link from "next/link";
 import LiveClock from "@/components/ui/LiveClock";
-import { getLatestArticles, getArticleUrl } from "@/lib/api";
+import { getLatestArticles } from "@/lib/archive";
+import { getArticleUrl } from "@/lib/api";
 
 export default async function Ticker() {
   const articles = await getLatestArticles(10);

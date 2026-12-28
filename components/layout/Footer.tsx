@@ -70,7 +70,7 @@ export default function Footer() {
           {/* Brand & Newsletter (Takes up 5 cols on lg) */}
           <div className="lg:col-span-5">
             <Link href="/" className="inline-flex items-center gap-3 mb-6 group">
-              <Image src="/bnblogo.png" alt="BNB Logo" width={120} height={48} className="object-contain h-12 w-auto dark:invert transition-transform duration-300 group-hover:scale-105" />
+              <Image src="/bnblogo.webp" alt="BNB Logo" width={120} height={48} className="object-contain h-12 w-auto dark:invert transition-transform duration-300 group-hover:scale-105" />
             </Link>
             <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-md text-sm leading-relaxed">
               Bharat News Bulletin (BNB) is a premium digital media organization delivering breaking news, deep business insights, and editorial excellence from India and around the world.

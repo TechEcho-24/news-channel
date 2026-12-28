@@ -222,7 +222,8 @@ FORMATTING RULES for the "content" field:
 5. Bold 2-4 key SEO phrases with <strong> tags (never markdown **).
 6. End with <p><strong>Important notes:</strong></p> followed by <ul><li> bullet points for any critical caveats.
 
-HEADLINE: Clear and newsworthy, based strictly on the source.
+HEADLINE: Answer a specific reader search using the named entity, event and relevant location or date when supported by the source. Avoid vague or sensational phrasing.
+For complex explainers only, include brief Key Takeaways or reader questions with answers in visible HTML if they add value. Use only source-supported facts and avoid repetition.
 SUB-HEADLINE: Adds useful context, does not repeat the headline.
 
 CATEGORIES — use ONLY from this list:

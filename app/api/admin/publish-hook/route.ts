@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { submitToIndexNow } from "@/lib/indexnow";
 
@@ -7,6 +7,7 @@ export async function POST(request: Request) {
     const { url, category } = await request.json();
 
     // 1. Invalidate caches for homepage, category, sitemaps, and the article itself
+    revalidateTag("public-articles", { expire: 0 });
     revalidatePath("/", "layout");
     revalidatePath("/(home)", "page");
     revalidatePath("/sitemap.xml");

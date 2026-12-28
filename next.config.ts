@@ -10,8 +10,7 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    loader: "custom",
-    loaderFile: "./supabase-image-loader.ts",
+    formats: ["image/webp"],
     remotePatterns: [
       {
         protocol: 'https',

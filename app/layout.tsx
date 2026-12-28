@@ -83,7 +83,7 @@ export default function RootLayout({
     name: SITE_NAME,
     alternateName: "BNB",
     url: `${SITE_URL}/`,
-    logo: `${SITE_URL}/bnblogo.png`,
+    logo: `${SITE_URL}/bnblogo.webp`,
     sameAs: [
       "https://www.linkedin.com/company/bharat-news-bulletin/",
       "https://www.facebook.com/profile.php?id=61594250281793",

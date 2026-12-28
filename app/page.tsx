@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MessageSquare, Clock, ArrowRight, BarChart2 } from "lucide-react";
-import { getLatestArticles, getArticlesByCategory, generateSlug, getArticleUrl } from "@/lib/api";
+import { getLatestArticles, getArticlesByCategory } from "@/lib/archive";
+import { getArticleUrl } from "@/lib/api";
 import SubscriptionPopup from "@/components/layout/SubscriptionPopup";
 import { formatDistanceToNow } from "date-fns";
 import MarketTrendsClient from "@/components/articles/MarketTrendsClient";
@@ -13,6 +14,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://bharatnewsbulletin
 
 export const metadata: Metadata = {
   alternates: {
+    types: { "application/rss+xml": "/feed.xml" },
     canonical: `${SITE_URL}/`,
   },
 };
@@ -42,7 +44,7 @@ export default async function Home() {
   const sidebarArticles = latestArticles.slice(0, 5); // Take up to 5 latest items
 
   // Fetch articles for specific categories for the blocks
-  const categoryNames = ["business", "technology", "gadgets", "economy", "india", "world", "entertainment", "startups", "lifestyle"];
+  const categoryNames = ["business", "technology", "gadgets", "economy", "india", "world", "entertainment", "startups", "lifestyle", "education", "international", "politics", "automobile", "auto", "opinion"];
   const categoryBlocks = await Promise.all(
     categoryNames.map(async (cat) => {
       const limit = cat === "economy" ? 4 : 5;
