@@ -15,7 +15,7 @@ const ADS_EMAIL = "support@techecho.in";
 
 export default function MediaKitPage() {
   return (
-    <div className="bg-gray-50 dark:bg-[#111111] min-h-screen text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300 pb-24">
+    <div className="bg-gray-50 dark:bg-midnight min-h-screen text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300 pb-24">
 
       {/* Hero */}
       <div className="bg-gray-900 dark:bg-black border-b border-gray-800 relative overflow-hidden">
@@ -29,7 +29,7 @@ export default function MediaKitPage() {
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight mb-4">
             Bharat News Bulletin
           </h1>
-          <p className="text-lg md:text-xl text-gray-400 max-w-2xl leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-400 dark:text-muted max-w-2xl leading-relaxed">
             Audience data, advertising specifications, and partnership information for brands and media buyers.
           </p>
         </div>
@@ -44,11 +44,11 @@ export default function MediaKitPage() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
             <div className="space-y-6">
-              <p className="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p className="text-base text-gray-600 dark:text-copy leading-relaxed">
                 <strong className="text-gray-900 dark:text-white">Bharat News Bulletin (BNB)</strong> is an independent English-language digital news publication based in India.
                 We cover Business, Technology, Markets, Sports, Lifestyle, and more — with original reporting and analysis.
               </p>
-              <p className="text-base text-gray-600 dark:text-gray-300 leading-relaxed">
+              <p className="text-base text-gray-600 dark:text-copy leading-relaxed">
                 We do not answer to any political group, corporate house, or investor. This independence is why our audience trusts us.
               </p>
             </div>
@@ -62,8 +62,8 @@ export default function MediaKitPage() {
                 ["Audience", "Growing"],
                 ["Ownership", "Independent"],
               ].map(([label, value]) => (
-                <div key={label} className="bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
-                  <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase font-bold tracking-[0.1em] mb-1">{label}</div>
+                <div key={label} className="bg-white dark:bg-raised/50 border border-gray-200 dark:border-outline rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="text-[10px] text-gray-500 dark:text-muted uppercase font-bold tracking-[0.1em] mb-1">{label}</div>
                   <div className="text-base md:text-lg font-bold text-gray-900 dark:text-white">{value}</div>
                 </div>
               ))}
@@ -72,7 +72,7 @@ export default function MediaKitPage() {
         </section>
 
         {/* Audience */}
-        <section className="mb-20 border-t border-gray-200 dark:border-gray-800 pt-16">
+        <section className="mb-20 border-t border-gray-200 dark:border-outline pt-16">
           <p className="text-blue-600 dark:text-blue-500 font-bold text-xs uppercase tracking-[0.15em] mb-2">Audience</p>
           <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-8">Who reads BNB</h2>
           
@@ -83,8 +83,8 @@ export default function MediaKitPage() {
               ["Reader Profile", "Professionals, students, entrepreneurs"],
               ["Reading Intent", "News-focused, not casual scrolling"],
             ].map(([label, value]) => (
-              <div key={label} className="bg-white dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
-                <div className="text-xs text-gray-500 dark:text-gray-400 uppercase font-bold tracking-[0.1em] mb-2">{label}</div>
+              <div key={label} className="bg-white dark:bg-raised/50 border border-gray-200 dark:border-outline rounded-xl p-6 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+                <div className="text-xs text-gray-500 dark:text-muted uppercase font-bold tracking-[0.1em] mb-2">{label}</div>
                 <div className="text-base font-bold text-gray-900 dark:text-white">{value}</div>
               </div>
             ))}
@@ -92,16 +92,16 @@ export default function MediaKitPage() {
         </section>
 
         {/* Ad Specs */}
-        <section className="mb-20 border-t border-gray-200 dark:border-gray-800 pt-16">
+        <section className="mb-20 border-t border-gray-200 dark:border-outline pt-16">
           <p className="text-blue-600 dark:text-blue-500 font-bold text-xs uppercase tracking-[0.15em] mb-2">Specifications</p>
           <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-8">Ad Formats & Rates</h2>
           
-          <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-x-auto shadow-sm">
+          <div className="bg-white dark:bg-raised border border-gray-200 dark:border-outline rounded-xl overflow-x-auto shadow-sm">
             <table className="w-full text-sm text-left">
-              <thead className="bg-gray-50 dark:bg-gray-900/50 text-gray-500 dark:text-gray-400 uppercase text-[11px] font-bold tracking-wider">
+              <thead className="bg-gray-50 dark:bg-panel/50 text-gray-500 dark:text-muted uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   {["Format", "Dimensions", "File Types", "Placement", "Rate"].map(h => (
-                    <th key={h} className="px-6 py-4 whitespace-nowrap border-b border-gray-200 dark:border-gray-700">{h}</th>
+                    <th key={h} className="px-6 py-4 whitespace-nowrap border-b border-gray-200 dark:border-outline">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -113,11 +113,11 @@ export default function MediaKitPage() {
                   ["Homepage Hero", "970 × 250 px", "JPG, PNG, WebP", "Homepage top", "₹5,000 /mo"],
                   ["Sponsored Article", "Full article", "Copy + Images", "Permanent", "₹2,000 /article"],
                 ].map((row) => (
-                  <tr key={row[0]} className="hover:bg-gray-50 dark:hover:bg-gray-800/80 transition-colors">
+                  <tr key={row[0]} className="hover:bg-gray-50 dark:hover:bg-raised/80 transition-colors">
                     <td className="px-6 py-4 font-bold text-gray-900 dark:text-white whitespace-nowrap">{row[0]}</td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-300 font-mono text-xs whitespace-nowrap">{row[1]}</td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-300 font-mono text-xs whitespace-nowrap">{row[2]}</td>
-                    <td className="px-6 py-4 text-gray-600 dark:text-gray-300 whitespace-nowrap">{row[3]}</td>
+                    <td className="px-6 py-4 text-gray-600 dark:text-copy font-mono text-xs whitespace-nowrap">{row[1]}</td>
+                    <td className="px-6 py-4 text-gray-600 dark:text-copy font-mono text-xs whitespace-nowrap">{row[2]}</td>
+                    <td className="px-6 py-4 text-gray-600 dark:text-copy whitespace-nowrap">{row[3]}</td>
                     <td className="px-6 py-4 font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">{row[4]}</td>
                   </tr>
                 ))}
@@ -127,10 +127,10 @@ export default function MediaKitPage() {
         </section>
 
         {/* Content Policy */}
-        <section className="mb-20 border-t border-gray-200 dark:border-gray-800 pt-16">
+        <section className="mb-20 border-t border-gray-200 dark:border-outline pt-16">
           <p className="text-blue-600 dark:text-blue-500 font-bold text-xs uppercase tracking-[0.15em] mb-2">Policy</p>
           <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-4">What we don't accept</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-2xl text-base">All ads are manually reviewed by our editorial team before going live. We strictly reject the following:</p>
+          <p className="text-gray-600 dark:text-muted mb-8 max-w-2xl text-base">All ads are manually reviewed by our editorial team before going live. We strictly reject the following:</p>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {[
@@ -141,7 +141,7 @@ export default function MediaKitPage() {
               "Ads imitating editorial content",
               "Products illegal under Indian law",
             ].map(rule => (
-              <div key={rule} className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-xl text-sm text-gray-800 dark:text-gray-200">
+              <div key={rule} className="flex items-start gap-3 p-4 bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/30 rounded-xl text-sm text-gray-800 dark:text-copy">
                 <span className="text-red-500 font-bold mt-0.5">✕</span>
                 <span className="leading-snug">{rule}</span>
               </div>

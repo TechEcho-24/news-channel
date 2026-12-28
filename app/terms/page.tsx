@@ -13,19 +13,19 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-gray-50 dark:bg-[#111111] min-h-screen py-16 px-6 font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300">
-      <div className="max-w-4xl mx-auto bg-white dark:bg-[#161616] p-8 md:p-12 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800">
+    <div className="bg-gray-50 dark:bg-midnight min-h-screen py-16 px-6 font-sans text-gray-900 dark:text-gray-100 transition-colors duration-300">
+      <div className="max-w-4xl mx-auto bg-white dark:bg-panel p-8 md:p-12 rounded-2xl shadow-sm border border-gray-100 dark:border-outline">
         
-        <div className="mb-10 border-b border-gray-200 dark:border-gray-800 pb-8">
+        <div className="mb-10 border-b border-gray-200 dark:border-outline pb-8">
           <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-4">
             Terms of Service
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 text-sm">
+          <p className="text-gray-500 dark:text-muted text-sm">
             Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
           </p>
         </div>
 
-        <div className="space-y-8 text-base leading-relaxed text-gray-700 dark:text-gray-300">
+        <div className="space-y-8 text-base leading-relaxed text-gray-700 dark:text-copy">
           
           <section>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">1. Acceptance of Terms</h2>
@@ -104,10 +104,10 @@ export default function TermsPage() {
             <p>
               If you have any questions about these Terms of Service, please contact us at:
             </p>
-            <div className="mt-4 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800">
+            <div className="mt-4 p-4 bg-gray-50 dark:bg-panel rounded-lg border border-gray-100 dark:border-outline">
               <p className="font-semibold text-gray-900 dark:text-white">Bharat News Bulletin Legal Team</p>
               <p>Email: <a href="mailto:legal@bharatnewsbulletin.com" className="text-blue-600 dark:text-blue-400 hover:underline">legal@bharatnewsbulletin.com</a></p>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-gray-500 dark:text-muted">
                 You can also reach us via our <Link href="/contact" className="text-blue-600 dark:text-blue-400 hover:underline">Contact Page</Link>.
               </p>
             </div>

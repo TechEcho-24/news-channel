@@ -152,7 +152,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
   };
 
   return (
-    <article className="bg-white dark:bg-[#111111] dark:text-gray-100 min-h-screen transition-colors duration-300">
+    <article className="bg-white dark:bg-midnight dark:text-gray-100 min-h-screen transition-colors duration-300">
       {/* Schema.org JSON-LD for Google SEO */}
       <script
         type="application/ld+json"
@@ -164,14 +164,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       />
 
       {/* Top Leaderboard Ad — disabled */}
-      {/* <div className="container mx-auto px-4 py-6 max-w-5xl flex justify-center border-b border-gray-100">
+      {/* <div className="container mx-auto px-4 py-6 max-w-5xl flex justify-center border-b border-gray-100 dark:border-outline">
         <AdSlot slot="leaderboard" />
       </div> */}
 
       {/* Article Header */}
       <div className="container mx-auto px-4 pt-8 lg:pt-12 max-w-5xl text-left">
         <div className="mb-4">
-          <Link href={`/${categorySlug}`} className="text-blue-600 font-bold text-sm uppercase tracking-wider hover:underline">
+          <Link href={`/${categorySlug}`} className="text-blue-600 dark:text-mint font-bold text-sm uppercase tracking-wider hover:underline">
             {article.category}
           </Link>
         </div>
@@ -179,7 +179,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
           {article.title}
         </h1>
         {article.subheadline && (
-          <p className="text-xl font-semibold italic text-gray-700 dark:text-gray-300 mb-6 leading-relaxed">
+          <p className="text-xl font-semibold italic text-gray-700 dark:text-copy mb-6 leading-relaxed">
             {article.subheadline}
           </p>
         )}
@@ -189,12 +189,12 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       <div className="container mx-auto px-4 max-w-5xl text-left mb-6">
         <div className="flex flex-wrap items-center justify-between md:justify-start gap-4">
           <div className="flex items-center flex-wrap gap-2">
-            <div className="font-bold text-sm text-gray-900 dark:text-gray-200">By <Link href={authorPath} className="hover:underline">{article.author_name || "Bharat News Bulletin Staff"}</Link></div>
+            <div className="font-bold text-sm text-gray-900 dark:text-copy">By <Link href={authorPath} className="hover:underline">{article.author_name || "Bharat News Bulletin Staff"}</Link></div>
             <span className="text-gray-300 dark:text-gray-700 hidden sm:inline">•</span>
-            <div className="text-xs text-gray-500 dark:text-gray-400">
+            <div className="text-xs text-gray-500 dark:text-muted">
               Published: {format(publishedDate, "MMM d, yyyy")}
               {article.updated_at && article.updated_at !== article.published_at && (
-                <span className="ml-2 border-l border-gray-300 dark:border-gray-700 pl-2">Updated: {format(new Date(article.updated_at), "MMM d, yyyy")}</span>
+                <span className="ml-2 border-l border-gray-300 dark:border-outline pl-2">Updated: {format(new Date(article.updated_at), "MMM d, yyyy")}</span>
               )}
             </div>
           </div>
@@ -205,7 +205,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
       {/* Hero Image */}
       {article.cover_image && (
         <div className="container mx-auto px-4 max-w-5xl mb-12">
-          <div className="relative aspect-[16/9] md:aspect-[21/9] w-full bg-gray-100 dark:bg-gray-800 overflow-hidden rounded-lg">
+          <div className="relative aspect-[16/9] md:aspect-[21/9] w-full bg-gray-100 dark:bg-raised overflow-hidden rounded-lg">
             <Image
               src={article.cover_image}
               alt={article.image_alt || article.title}
@@ -232,14 +232,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
             />
 
             {relatedArticles[0] && (
-              <p className="my-6 border-l-4 border-blue-600 pl-4">
+              <p className="my-6 border-l-4 border-blue-600 dark:border-mint dark:text-mint pl-4">
                 Read also · <Link className="font-semibold hover:underline" href={getArticleUrl(relatedArticles[0].category, relatedArticles[0].title)}>{relatedArticles[0].title}</Link>
               </p>
             )}
             <nav aria-label="Adjacent stories" className="grid gap-4 sm:grid-cols-2 border-y py-5">
               {neighbors.map((story, i) => story && (
                 <Link key={story.id} className="font-semibold hover:underline" href={getArticleUrl(story.category, story.title)}>
-                  <span className="block text-xs uppercase text-blue-600">{i ? "Next story →" : "← Previous story"}</span>
+                  <span className="block text-xs uppercase text-blue-600 dark:text-mint">{i ? "Next story →" : "← Previous story"}</span>
                   {story.title}
                 </Link>
               ))}
@@ -247,14 +247,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
 
             {/* Topic Category Tags Badges for SEO & Navigation */}
             {allCategories.length > 0 && (
-              <div className="my-8 pt-4 border-t border-gray-100 dark:border-gray-800">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-2.5">Related Topics:</span>
+              <div className="my-8 pt-4 border-t border-gray-100 dark:border-outline">
+                <span className="text-xs font-bold text-gray-400 dark:text-muted uppercase tracking-wider block mb-2.5">Related Topics:</span>
                 <div className="flex flex-wrap gap-2">
                   {allCategories.map((cat) => (
                     <Link
                       key={cat}
                       href={`/${encodeURIComponent(cat.toLowerCase().trim())}`}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 text-gray-700 dark:text-gray-300 transition-colors"
+                      className="text-xs font-semibold px-3 py-1.5 rounded-full bg-gray-100 dark:bg-raised hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 text-gray-700 dark:text-copy transition-colors"
                     >
                       #{cat}
                     </Link>
@@ -275,16 +275,16 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
           {/* Sidebar */}
           <div className="w-full lg:w-[300px] flex-shrink-0 flex flex-col space-y-10">
             {mostRead.length > 0 && (
-              <section className="p-6 border border-gray-200 dark:border-gray-800">
-                <h2 className="text-sm uppercase font-bold tracking-wider">Most Read</h2>
+              <section className="p-6 dark:bg-panel dark:rounded-xl border border-gray-200 dark:border-outline">
+                <h2 className="text-sm uppercase font-bold tracking-wider dark:text-mint">Most Read</h2>
                 {mostRead.map(story => (
                   <Link key={story.id} className="block border-b py-3 text-sm font-semibold hover:underline" href={getArticleUrl(story.category, story.title)}>{story.title}</Link>
                 ))}
               </section>
             )}
             {/* More from this category */}
-            <div className="border border-gray-200 dark:border-gray-800 p-6 bg-[#FAFAFA] dark:bg-[#161616]">
-              <h2 className="font-bold uppercase tracking-wider text-sm border-b-2 border-gray-200 dark:border-gray-800 pb-2 mb-6">
+            <div className="border border-gray-200 dark:border-outline p-6 bg-[#FAFAFA] dark:bg-panel">
+              <h2 className="font-bold uppercase tracking-wider text-sm border-b-2 border-gray-200 dark:border-outline pb-2 mb-6">
                 More from {article.category}
               </h2>
               <div className="space-y-4">
@@ -294,13 +294,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ catego
                       <h4 className="text-sm font-bold text-gray-900 dark:text-gray-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-2 mb-1">
                         {related.title}
                       </h4>
-                      <div className="text-[11px] text-gray-400 font-inter">
+                      <div className="text-[11px] text-gray-400 dark:text-muted font-inter">
                         {format(new Date(related.published_at), "MMM d, yyyy")}
                       </div>
                     </Link>
                   ))
                 ) : (
-                  <p className="text-sm text-gray-400">Related articles coming soon.</p>
+                  <p className="text-sm text-gray-400 dark:text-muted">Related articles coming soon.</p>
                 )}
               </div>
             </div>

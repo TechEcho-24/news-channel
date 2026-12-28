@@ -39,7 +39,7 @@ export default function LanguageSelector() {
     <div className="relative">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center justify-center h-8 md:h-10 px-2 md:px-3 text-gray-700 dark:text-gray-300 hover:text-[#472066] dark:hover:text-[#a074c4] transition-colors bg-transparent space-x-1"
+        className="flex items-center justify-center h-8 md:h-10 px-2 md:px-3 text-gray-700 dark:text-copy hover:text-[#472066] dark:hover:text-mint transition-colors bg-transparent space-x-1"
         title="Change Language"
       >
         <span className="text-xs md:text-sm font-bold font-inter uppercase">{currentLang.slice(0, 3)}</span>
@@ -47,34 +47,34 @@ export default function LanguageSelector() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-40 bg-white dark:bg-[#111111] border border-gray-200 dark:border-gray-800 shadow-xl rounded-lg overflow-hidden z-[100] font-inter">
+        <div className="absolute right-0 top-full mt-2 w-40 bg-white dark:bg-midnight border border-gray-200 dark:border-outline shadow-xl rounded-lg overflow-hidden z-[100] font-inter">
           <button 
             onClick={() => changeLanguage('en')}
-            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors ${currentLang === 'en' ? 'font-bold text-[#472066] dark:text-[#a074c4] bg-gray-50 dark:bg-gray-900' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-raised transition-colors ${currentLang === 'en' ? 'font-bold text-[#472066] dark:text-lilac bg-gray-50 dark:bg-panel' : 'text-gray-700 dark:text-copy'}`}
           >
             English
           </button>
           <button 
             onClick={() => changeLanguage('hi')}
-            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors ${currentLang === 'hi' ? 'font-bold text-[#472066] dark:text-[#a074c4] bg-gray-50 dark:bg-gray-900' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-raised transition-colors ${currentLang === 'hi' ? 'font-bold text-[#472066] dark:text-lilac bg-gray-50 dark:bg-panel' : 'text-gray-700 dark:text-copy'}`}
           >
             हिंदी (Hindi)
           </button>
           <button 
             onClick={() => changeLanguage('de')}
-            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors ${currentLang === 'de' ? 'font-bold text-[#472066] dark:text-[#a074c4] bg-gray-50 dark:bg-gray-900' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-raised transition-colors ${currentLang === 'de' ? 'font-bold text-[#472066] dark:text-lilac bg-gray-50 dark:bg-panel' : 'text-gray-700 dark:text-copy'}`}
           >
             Deutsch (German)
           </button>
           <button 
             onClick={() => changeLanguage('ta')}
-            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors ${currentLang === 'ta' ? 'font-bold text-[#472066] dark:text-[#a074c4] bg-gray-50 dark:bg-gray-900' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-raised transition-colors ${currentLang === 'ta' ? 'font-bold text-[#472066] dark:text-lilac bg-gray-50 dark:bg-panel' : 'text-gray-700 dark:text-copy'}`}
           >
             தமிழ் (Tamil)
           </button>
           <button 
             onClick={() => changeLanguage('te')}
-            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors ${currentLang === 'te' ? 'font-bold text-[#472066] dark:text-[#a074c4] bg-gray-50 dark:bg-gray-900' : 'text-gray-700 dark:text-gray-300'}`}
+            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-raised transition-colors ${currentLang === 'te' ? 'font-bold text-[#472066] dark:text-lilac bg-gray-50 dark:bg-panel' : 'text-gray-700 dark:text-copy'}`}
           >
             తెలుగు (Telugu)
           </button>

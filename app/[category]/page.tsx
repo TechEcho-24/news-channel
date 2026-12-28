@@ -85,7 +85,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const listArticles = articles.length > 1 ? articles.slice(1) : [];
 
   return (
-    <div className="bg-[#FAFAFA] min-h-screen">
+    <div className="bg-[#FAFAFA] dark:bg-midnight min-h-screen">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, "\\u003c") }}
@@ -93,39 +93,39 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <div className="container mx-auto px-4 py-10 max-w-6xl">
         
         {/* Breadcrumb Header */}
-        <div className="flex items-center space-x-2 text-sm font-medium mb-4 border-b border-gray-200 pb-4">
-          <Link href="/" className="text-gray-400 hover:text-black transition-colors font-inter">Home</Link>
+        <div className="flex items-center space-x-2 text-sm font-medium mb-4 border-b border-gray-200 dark:border-outline pb-4">
+          <Link href="/" className="text-gray-400 dark:text-muted hover:text-black dark:hover:text-white transition-colors font-inter">Home</Link>
           <ChevronRight size={14} className="text-gray-300" />
-          <span className="text-red-600 font-bold uppercase tracking-widest text-xs font-inter">{categoryName}</span>
+          <span className="text-red-600 dark:text-lilac font-bold uppercase tracking-widest text-xs font-inter">{categoryName}</span>
         </div>
 
-        <h1 className="text-4xl font-black text-gray-900 mb-8 uppercase tracking-tight">{categoryName} News</h1>
+        <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-8 uppercase tracking-tight">{categoryName} News</h1>
 
             {/* Featured Article for Category */}
             {featuredArticle && (
               <div className="mb-12">
                 <Link href={getArticleUrl(featuredArticle.category, featuredArticle.title)} className="group block">
-                  <div className="relative aspect-[21/9] w-full bg-gray-200 mb-5 overflow-hidden rounded-md shadow-xs">
+                  <div className="relative aspect-[21/9] w-full bg-gray-200 dark:bg-raised mb-5 overflow-hidden rounded-md shadow-xs">
                      {featuredArticle.cover_image ? (
                         <Image src={featuredArticle.cover_image} alt={featuredArticle.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-500" priority />
                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-gray-200 group-hover:scale-105 transition-transform duration-500">
+                        <div className="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-muted bg-gray-200 dark:bg-raised group-hover:scale-105 transition-transform duration-500">
                           No Image
                         </div>
                      )}
                   </div>
                   <div className="flex items-center gap-3 mb-3 font-inter">
-                    <span className="bg-blue-600 text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-xs">{featuredArticle.category}</span>
-                    <span className="text-gray-400 text-xs flex items-center gap-1.5">
+                    <span className="bg-blue-600 dark:bg-violet-700 text-white text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-xs">{featuredArticle.category}</span>
+                    <span className="text-gray-400 dark:text-muted text-xs flex items-center gap-1.5">
                       <span className="flex items-center gap-1"><Clock size={12} /> {formatDistanceToNow(new Date(featuredArticle.published_at), { addSuffix: true })}</span>
                       <span className="mx-1">•</span>
                       <span className="flex items-center gap-1"><BarChart2 size={12} /> {featuredArticle.impressions || 0} views</span>
                     </span>
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-3 group-hover:text-blue-600 transition-colors font-poppins tracking-tight max-w-4xl text-gray-900">
+                  <h2 className="text-3xl md:text-4xl font-bold leading-tight mb-3 group-hover:text-blue-600 dark:group-hover:text-mint transition-colors font-poppins tracking-tight max-w-4xl text-gray-900 dark:text-white">
                     {featuredArticle.title}
                   </h2>
-                  <p className="text-base text-gray-600 mb-4 leading-relaxed line-clamp-2 max-w-3xl">
+                  <p className="text-base text-gray-600 dark:text-muted mb-4 leading-relaxed line-clamp-2 max-w-3xl">
                     {featuredArticle.subheadline}
                   </p>
                 </Link>
@@ -136,18 +136,18 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {listArticles.map((item) => (
                 <Link key={item.id} href={getArticleUrl(item.category, item.title)} className="group flex flex-col">
-                  <div className="aspect-[16/9] w-full bg-gray-200 mb-3.5 relative overflow-hidden rounded-md shadow-xs">
+                  <div className="aspect-[16/9] w-full bg-gray-200 dark:bg-raised mb-3.5 relative overflow-hidden rounded-md shadow-xs">
                      {item.cover_image ? (
                         <Image src={item.cover_image} alt={item.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" quality={75} className="object-cover group-hover:scale-105 transition-transform duration-500" />
                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center text-gray-400 bg-gray-200">No Image</div>
+                        <div className="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-muted bg-gray-200 dark:bg-raised">No Image</div>
                      )}
                   </div>
-                  <h3 className="text-base md:text-lg font-bold leading-snug mb-1.5 group-hover:text-blue-600 transition-colors text-gray-900 tracking-tight font-poppins line-clamp-2">
+                  <h3 className="text-base md:text-lg font-bold leading-snug mb-1.5 group-hover:text-blue-600 dark:group-hover:text-mint transition-colors text-gray-900 dark:text-white tracking-tight font-poppins line-clamp-2">
                     {item.title}
                   </h3>
-                  <p className="text-xs md:text-sm text-gray-600 line-clamp-2 mb-3 leading-relaxed flex-1">{item.subheadline}</p>
-                  <div className="text-gray-400 text-[11px] flex items-center gap-1.5 font-inter mt-auto pt-1">
+                  <p className="text-xs md:text-sm text-gray-600 dark:text-muted line-clamp-2 mb-3 leading-relaxed flex-1">{item.subheadline}</p>
+                  <div className="text-gray-400 dark:text-muted text-[11px] flex items-center gap-1.5 font-inter mt-auto pt-1">
                     <span className="flex items-center gap-1"><Clock size={11} /> {formatDistanceToNow(new Date(item.published_at), { addSuffix: true })}</span>
                     <span>•</span>
                     <span className="flex items-center gap-1"><BarChart2 size={11} /> {item.impressions || 0} views</span>
@@ -156,7 +156,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
               ))}
             </div>
         {rows.length > size && (
-          <nav aria-label="Article pages" className="flex justify-center gap-6 mt-10 font-semibold text-blue-700">
+          <nav aria-label="Article pages" className="flex justify-center gap-6 mt-10 font-semibold text-blue-700 dark:text-mint">
             {page > 1 && <Link href={href(page - 1)}>← Newer</Link>}
             <span>Page {page} of {Math.ceil(rows.length / size)}</span>
             {page * size < rows.length && <Link href={href(page + 1)}>Older →</Link>}

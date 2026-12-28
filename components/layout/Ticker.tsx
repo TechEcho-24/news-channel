@@ -15,7 +15,7 @@ export default async function Ticker() {
   if (!latestNews || latestNews.length === 0) return null;
 
   return (
-    <div className="bg-[#472066] text-white text-xs font-semibold tracking-wider flex items-center justify-between font-inter border-b border-gray-800 ">
+    <div className="bg-[#472066] dark:bg-linear-to-r dark:from-indigo-800 dark:via-violet-800 dark:to-teal-800 text-white text-xs font-semibold tracking-wider flex items-center justify-between font-inter border-b border-gray-800 ">
       <div className="flex items-center flex-1  overflow-hidden">
         <span className="bg-[#febf2c] text-[#472066] font-black px-4 py-2 text-[10px] uppercase tracking-widest flex-shrink-0 z-10 flex items-center relative ">
           BREAKING NEWS
@@ -42,7 +42,7 @@ export default async function Ticker() {
       </div>
 
       {/* Date & Time */}
-      <div className="hidden md:block flex-shrink-0 ml-6 text-gray-400 text-[11px]">
+      <div className="hidden md:block flex-shrink-0 ml-6 text-gray-400 dark:text-white text-[11px]">
         <LiveClock />
       </div>
     </div>

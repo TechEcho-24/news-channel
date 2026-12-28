@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 @theme inline {
+  --color-midnight: #080f23;
+  --color-panel: #111e3b;
+  --color-raised: #1a3050;
+  --color-outline: #30496c;
+  --color-copy: #dbe7ff;
+  --color-muted: #a5bddc;
+  --color-lilac: #c4a7ff;
+  --color-mint: #55e5cf;
   --color-background: #ffffff;
   --color-foreground: #111111;
   --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;

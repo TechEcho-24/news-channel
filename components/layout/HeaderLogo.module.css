@@ -1,0 +1,59 @@
+.logo {
+  display: inline-flex;
+  position: relative;
+}
+
+@media (prefers-color-scheme: dark) {
+  .logo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #a2eaff, #60baff 33%, #ff504b 35% 65%, #60baff 67%, #a2eaff);
+    mask: url("/bnblogo.webp") center / contain no-repeat;
+    opacity: .92;
+    pointer-events: none;
+  }
+}
+
+.ribbon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  width: 48%;
+  color: #20153b;
+  background: linear-gradient(105deg, #ffb923, #ffe995 50%, #ffb923);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  font: 900 11px/14px var(--font-inter), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.window {
+  height: 1lh;
+  overflow: hidden;
+}
+
+.digits, .digits > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .digits {
+    animation: roll 4s infinite;
+  }
+}
+
+@keyframes roll {
+  0%, 32% { transform: translateY(0); }
+  48%, 84% { transform: translateY(-1lh); }
+  100% { transform: translateY(-2lh); }
+}
+
+@media (max-width: 767px) {
+  .ribbon {
+    font-size: 10px;
+    line-height: 12px;
+  }
+}

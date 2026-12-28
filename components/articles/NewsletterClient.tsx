@@ -88,7 +88,7 @@ export default function NewsletterClient() {
   }
 
   return (
-    <div className="bg-white rounded-[40px] shadow-[0_10px_60px_-15px_rgba(0,0,0,0.1)] border border-gray-100 p-10 md:p-14 w-full max-w-4xl mx-auto text-center relative z-10 overflow-hidden">
+    <div className="bg-white dark:bg-panel rounded-[40px] shadow-[0_10px_60px_-15px_rgba(0,0,0,0.1)] border border-gray-100 dark:border-outline p-10 md:p-14 w-full max-w-4xl mx-auto text-center relative z-10 overflow-hidden">
       {/* Background decoration - optional, mimicking the floating envelopes in the screenshot */}
       <div className="absolute top-10 left-10 text-gray-200 opacity-50 transform -rotate-12"><Mail size={32} /></div>
       <div className="absolute top-24 left-32 text-gray-200 opacity-50 transform rotate-12"><Mail size={24} /></div>
@@ -101,13 +101,13 @@ export default function NewsletterClient() {
         </div>
       </div>
       
-      <h2 className="text-3xl font-black mb-3 tracking-wide text-gray-800 uppercase">Subscribe</h2>
-      <p className="text-gray-500 mb-10 text-lg">
+      <h2 className="text-3xl font-black mb-3 tracking-wide text-gray-800 dark:text-copy uppercase">Subscribe</h2>
+      <p className="text-gray-500 dark:text-muted mb-10 text-lg">
         Subscribe to our newsletter & stay updated
       </p>
       
       {status === "success" || status === "already_subscribed" ? (
-        <div className={`p-6 rounded-md border ${status === "success" ? "bg-green-50 border-green-200 text-green-700" : "bg-blue-50 border-blue-200 text-blue-700"}`}>
+        <div className={`p-6 rounded-md border ${status === "success" ? "bg-green-50 border-green-200 text-green-700" : "bg-blue-50 border-blue-200 text-blue-700 dark:text-mint"}`}>
           <h3 className="text-xl font-bold mb-2">
             {status === "success" ? "Thank you!" : "Already Subscribed"}
           </h3>
@@ -121,14 +121,14 @@ export default function NewsletterClient() {
       ) : (
         <form onSubmit={handleSubscribe} className="relative z-10 max-w-2xl mx-auto">
           <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-            <div className="flex-1 w-full flex items-center bg-gray-100 rounded-md px-5 py-4 focus-within:ring-2 focus-within:ring-blue-600 transition-all">
-              <Mail className="text-gray-400 mr-3" size={20} />
+            <div className="flex-1 w-full flex items-center bg-gray-100 dark:bg-raised rounded-md px-5 py-4 focus-within:ring-2 focus-within:ring-blue-600 transition-all">
+              <Mail className="text-gray-400 dark:text-muted mr-3" size={20} />
               <input 
                 type="email" 
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Your Email" 
-                className="flex-1 bg-transparent text-gray-800 placeholder-gray-400 outline-none w-full"
+                className="flex-1 bg-transparent text-gray-800 dark:text-copy placeholder-gray-400 outline-none w-full"
                 required
                 disabled={isSubmitting}
               />
